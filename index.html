@@ -500,6 +500,7 @@ button.li:hover b{color:var(--gink)}
   .hero1{padding:24px 18px}.hero1 h2{font-size:23px;line-height:30px}
   .mhead .star{order:0}
   .paper{padding:18px}
+  .fee4{grid-template-columns:minmax(0,1fr) repeat(3,auto)}
   .acts{margin-top:16px}
   .mt24{margin-top:20px}
 }
@@ -583,15 +584,16 @@ const TARA='data:image/webp;base64,UklGRr4LAABXRUJQVlA4ILILAABQNACdASqAAIAAPkkej
    wallets, holdings and activity are derived from the same list of events. */
 const NOW=new Date(2026,11,29), RATE=17;
 const RISK=['','Ultra low','Conservative','Cautious','Balanced','Growth','Aggressive'];
-const PLAN={Free:{plat:.5,adv:.85,br:.14,us:.25},Basic:{plat:.38,adv:.64,br:.11,us:.1875},Premium:{plat:.3,adv:.51,br:.08,us:.15}};
-const FEES=PLAN.Free;
+const PLAN={Free:{plat:.5,adv:.85,br:.14,us:.25,id:30},Basic:{plat:.375,adv:.6375,br:.105,us:.1875,id:0},Premium:{plat:.3,adv:.51,br:.084,us:.15,id:0}};
+const FEES=PLAN.Free,SV=.5,CUST=.14;   /* SV: Smart Saver, each purchase and each sale. CUST: custody, a year. Both are the same on every plan */
+const pct=n=>{const s=String(+n.toFixed(4));return((s.split('.')[1]||'').length<2?n.toFixed(2):s)+'%'};
 
 const P={};
 [
  ['GM','Global Managed Portfolio','Portfolio',4,'ZAR',0,.1,.7,8.2,500,'South Africa','A managed mix of shares, bonds and cash from around the world.','55% shares, 30% bonds, 15% cash','A long-term core investment that somebody else looks after.'],
  ['CP','Conservative Portfolio','Portfolio',2,'ZAR',0,0,.4,5.1,500,'South Africa','A managed mix that keeps most of the money in bonds and cash.','20% shares, 50% bonds, 30% cash','Money you may need in the next few years.'],
  ['GP','Global Growth Portfolio','Portfolio',5,'ZAR',0,.2,1.1,11.6,500,'South Africa','A managed mix that keeps most of the money in shares.','80% shares, 15% bonds, 5% cash','Goals that are more than five years away.'],
- ['SS','Smart Saver','Savings',1,'ZAR',0,0,.6,7.6,100,'South Africa','Earns a return on cash you want to keep within reach.','Short-term money market instruments','Money you want to keep within reach.'],
+ ['SS','Smart Saver','Savings',1,'ZAR',0,0,.6,7.6,100,'South Africa','Earns a return on cash you want to keep within reach.','Three South African income ETFs and a little cash','Money you want to keep within reach.'],
  ['VOO','Vanguard S&P 500 ETF','ETF',5,'USD',550,.4,2.1,12.4,1,'US','Tracks 500 large US companies in one purchase.','About 500 large US companies, such as Apple, Microsoft and Nvidia','Broad exposure to large US companies.',{ex:'NYSE Arca',vol:'5.1m'}],
  ['VT','Vanguard Total World Stock ETF','ETF',5,'USD',116.4,.3,1.7,11.2,1,'US','Tracks large, medium and small companies around the world.','Thousands of companies in more than 40 countries','Owning a little of every market.',{ex:'NYSE Arca',vol:'2.2m'}],
  ['GLD','Gold ETF','ETF',5,'USD',238.5,.6,1.6,21.3,1,'US','Follows the price of gold. The fund holds physical gold bars.','Physical gold','Adding something that does not move with shares.',{sub:'SPDR Gold Shares',ex:'NYSE Arca',vol:'7.4m',gold:1}],
@@ -621,9 +623,9 @@ const P={};
 const D=(m,d)=>new Date(2026,m-1,d);
 const EV=[
  /* date, kind, wallet, amount, extra */
- [D(1,12),'dep','ZAR',20000,{how:'Bank transfer'}],
- [D(1,14),'buy','ZAR',10000,{p:'GM'}],
- [D(1,15),'buy','ZAR',10000,{p:'SS'}],
+ [D(1,12),'dep','ZAR',23567.5,{how:'Bank transfer'}],
+ [D(1,14),'buy','ZAR',10000,{p:'GM',idf:30}],
+ [D(1,15),'buy','ZAR',13500,{p:'SS'}],
  [D(2,2),'dep','USD',2000,{how:'Bank transfer in dollars'}],
  [D(2,3),'buy','USD',1500,{p:'VOO',px:500.52}],
  [D(2,27),'dep','ZAR',7500,{how:'Ozow'}],
@@ -635,9 +637,9 @@ const EV=[
  [D(6,10),'buy','USD',50,{p:'VOO',px:512.40,rec:1}],
  [D(7,1),'dep','ZAR',1500,{how:'Monthly debit order'}],
  [D(7,2),'div','USD',8.94,{p:'VOO'}],
- [D(7,6),'sell','ZAR',10381.65,{p:'SS'}],
+ [D(7,6),'sell','ZAR',13982.02,{p:'SS'}],
  [D(7,6),'buy','ZAR',500,{p:'GM',rec:1}],
- [D(7,7),'buy','ZAR',10348.65,{p:'GM'}],
+ [D(7,7),'buy','ZAR',10379.11,{p:'GM'}],
  [D(7,10),'buy','USD',50,{p:'VOO',px:517.10,rec:1}],
  [D(8,3),'dep','ZAR',1500,{how:'Monthly debit order'}],
  [D(8,5),'buy','ZAR',500,{p:'GM',rec:1}],
@@ -654,7 +656,7 @@ const EV=[
  [D(11,2),'dep','ZAR',1500,{how:'Monthly debit order'}],
  [D(11,5),'buy','ZAR',500,{p:'GM',rec:1}],
  [D(11,10),'dep','ZAR',1300,{how:'Ozow'}],
- [D(11,24),'wd','ZAR',1000,{to:'FNB \u2022\u2022\u2022\u2022 4821'}],
+ [D(11,24),'wd','ZAR',4500,{to:'FNB \u2022\u2022\u2022\u2022 4821'}],
  [D(12,1),'dep','ZAR',1500,{how:'Monthly debit order'}],
  [D(12,2),'sell','USD',171.01,{p:'GLD',px:236,u:.7246}],
  [D(12,3),'buy','USD',151.41,{p:'VOO',px:547.20}],
@@ -664,6 +666,11 @@ const EV=[
 const usFee=a=>Math.max(1,Math.round(a*FEES.us)/100);
 const saFee=a=>{const r=x=>Math.round(a*x)/100;return{plat:r(FEES.plat),adv:r(FEES.adv),br:r(FEES.br)}};
 const sumFee=f=>Math.round((f.plat+f.adv+f.br)*100)/100;
+const svFee=a=>Math.round(a*SV)/100;
+const buyFee=(p,a)=>p.cur==='USD'?usFee(a):p.type==='Savings'?svFee(a):sumFee(saFee(a));
+const sellFee=(p,a)=>p.cur==='USD'?usFee(a):p.type==='Savings'?svFee(a):Math.round(a*FEES.br)/100;
+const onTop=p=>p.cur==='USD'||p.type==='Savings';   /* the fee is added to the amount; for a portfolio it is taken from it */
+const feeTop=o=>o.side==='Buy'&&onTop(P[o.p])?o.fee:0;
 
 function seedLedger(){
   const acts=[],orders=[],w={ZAR:0,USD:0},h={};
@@ -676,16 +683,18 @@ function seedLedger(){
     if(kind==='buy'||kind==='sell'){
       const p=P[x.p],us=cur==='USD',o={id:'O'+(++n),d,p:x.p,side:kind==='buy'?'Buy':'Sell',ot:'Market',cur,amt,st:'Completed',rec:!!x.rec};
       const H=h[x.p]=h[x.p]||{u:0,cost:0};
-      if(us){o.px=x.px;o.fee=usFee(amt);o.u=x.u||Math.round(amt/x.px*1e4)/1e4}
-      else if(p.type==='Portfolio'&&kind==='buy'){o.fees=saFee(amt);o.fee=sumFee(o.fees)}
-      else o.fee=0;
-      if(kind==='buy'){w[cur]-=amt+(us?o.fee:0);H.u+=o.u||0;H.cost+=us?amt:amt-o.fee}
+      if(us){o.px=x.px;o.u=x.u||Math.round(amt/x.px*1e4)/1e4}
+      if(p.type==='Portfolio'&&kind==='buy')o.fees=saFee(amt);
+      if(x.idf)o.idf=x.idf;
+      o.fee=(kind==='buy'?buyFee:sellFee)(p,amt)+(x.idf||0);
+      if(kind==='buy'){w[cur]-=amt+feeTop(o);H.u+=o.u||0;H.cost+=onTop(p)?amt:amt-o.fee}
       else{w[cur]+=amt-o.fee;if(us){H.cost-=H.cost/H.u*o.u;H.u-=o.u}else H.cost=0}
       orders.push(o);
       acts.push({id,d,t:o.side,cur,amt:kind==='buy'?-amt:amt,p:x.p,o:o.id,rec:o.rec});
-      if(us)acts.push({id:id+'f',d,t:'Fee',cur,amt:-o.fee,p:x.p,o:o.id});
+      if(onTop(p))acts.push({id:id+'f',d,t:'Fee',cur,amt:-o.fee,p:x.p,o:o.id});
     }
   });
+  for(const c in w)w[c]=Math.round(w[c]*100)/100;
   return{acts:acts.reverse(),orders:orders.reverse(),w,h};
 }
 
@@ -721,10 +730,10 @@ function accountSeries(L){
   const now={};                 /* scale the last day exactly to the holdings shown */
   for(let d=start;d<=0;d++){
     while(i<EV.length&&dn(EV[i][0])<=d){
-      const [dt,k,cur,amt,x]=EV[i++],us=cur==='USD';
+      const [dt,k,cur,amt,x]=EV[i++],us=cur==='USD',q=P[x.p];
       if(k==='dep'||k==='div')w[cur]+=amt; if(k==='wd')w[cur]-=amt;
-      if(k==='buy'){const f=us?usFee(amt):P[x.p].type==='Portfolio'?sumFee(saFee(amt)):0;w[cur]-=amt+(us?f:0);h[x.p]=(h[x.p]||0)+(us?amt:amt-f)/at(x.p,dn(dt))}
-      if(k==='sell'){w[cur]+=amt-(us?usFee(amt):0);h[x.p]=us?h[x.p]-x.u:0}
+      if(k==='buy'){const f=buyFee(q,amt)+(x.idf||0),t=onTop(q);w[cur]-=amt+(t?f:0);h[x.p]=(h[x.p]||0)+(t?amt:amt-f)/at(x.p,dn(dt))}
+      if(k==='sell'){w[cur]+=amt-sellFee(q,amt);h[x.p]=us?h[x.p]-x.u:0}
     }
     let v=w.ZAR+w.USD*RATE;for(const p in h)v+=h[p]*at(p,d)*(P[p].cur==='USD'?RATE:1);
     out.push(v);
@@ -741,7 +750,7 @@ const GUIDES=[
  {id:'g1',ic:'cards',ti:'Shares, ETFs and portfolios',tx:'What each one is, in two minutes.',b:[['A share','A small part of one company. If the company does well, the share can be worth more. If it does badly, you can lose money.'],['An ETF','One purchase that holds many shares, bonds or gold. The S&P 500 ETF, for example, holds about 500 US companies.'],['A managed portfolio','A mix of ETFs and other investments. A professional manager chooses the mix and keeps it in balance.']]},
  {id:'g2',ic:'scales',ti:'What risk means',tx:'Why prices move, and what your profile is for.',b:[['Risk is movement','An investment with a higher risk level moves up and down more. Over a short time you can get back less than you put in.'],['Six levels','We use the same six levels everywhere: Ultra low, Conservative, Cautious, Balanced, Growth and Aggressive.'],['Your profile','Three short questions tell us which level you are comfortable with. You can still choose something above it, and we tell you when you do.']]},
  {id:'g3',ic:'currency-circle-dollar',ti:'Investing in dollars',tx:'Two wallets, and what the rand does.',b:[['Two wallets','South African portfolios and Smart Saver are paid from your SA Rand wallet. US shares and ETFs are paid from your US Dollar wallet.'],['When the rand moves','The price of a US share is in dollars. If the rand gets stronger, the same dollars are worth fewer rand.'],['Getting dollars in','You send dollars from your own bank account. It usually takes 1 to 3 business days.']]},
- {id:'g4',ic:'percent',ti:'How fees work',tx:'What you pay, and when.',b:[['South African portfolios','Platform, advisory and brokerage fees are taken from the amount you pay. You see them before you confirm.'],['US shares and ETFs','You pay brokerage on each trade, at least $1.'],['Your plan','Fees are lower on the Basic and Premium plans.']]},
+ {id:'g4',ic:'percent',ti:'How fees work',tx:'What you pay, and when.',b:[['South African portfolios','Platform, advisory and brokerage fees are taken from the amount you pay. You see them before you confirm.'],['Smart Saver','You pay 0.50% when you buy and 0.50% when you sell.'],['US shares and ETFs','You pay brokerage on each trade, at least $1.'],['Your plan','Platform, advisory and brokerage fees are lower on the Basic and Premium plans.']]},
 ];
 const GOLDG={id:'g5',ic:'coins',ti:'Understand gold ETFs',b:[['What you own','A gold ETF follows the price of gold. The fund keeps physical gold bars in a vault, so you do not have to store anything.'],['Why people hold it','Gold does not pay interest or dividends. People hold it because its price often moves differently from shares.'],['What to watch','The price of gold can fall for years at a time. It is quoted in dollars, so the rand matters too.']]};
 const RATEG={id:'g6',ic:'percent',ti:'Interest rates, inflation and your goals',b:[['When rates fall','Savings products usually pay less. Bonds that already exist often become worth more.'],['When rates rise','Savings products usually pay more. Loans cost more, and shares can come under pressure.'],['What it means for a goal','For a goal that is less than two years away, ask how much of the money should still move with the markets.']]};
@@ -830,7 +839,9 @@ function fresh(cust,ct='ZA'){
   return s;
 }
 const freshFilters=()=>({t:'All',risk:[],mkt:'All',sh:false,min:'Any',q:'',sort:'name',dir:1,page:0,from:''});
-const held=c=>S.orders.filter(o=>o.st==='Pending'&&o.side==='Buy'&&o.cur===c).reduce((a,o)=>a+o.amt+(o.cur==='USD'?o.fee:0),0)+S.pend.filter(p=>p.k==='wd'&&p.cur===c).reduce((a,p)=>a+p.amt,0);
+/* the identity check is paid once, with the first purchase in rand */
+const idFee=p=>p.cur==='ZAR'&&S.cust==='new'&&!S.orders.some(o=>o.cur==='ZAR'&&o.side==='Buy'&&o.st!=='Cancelled')?FEES.id:0;
+const held=c=>S.orders.filter(o=>o.st==='Pending'&&o.side==='Buy'&&o.cur===c).reduce((a,o)=>a+o.amt+feeTop(o),0)+S.pend.filter(p=>p.k==='wd'&&p.cur===c).reduce((a,p)=>a+p.amt,0);
 const avail=c=>Math.round((S.w[c].bal-held(c))*100)/100;
 const inR=(n,c)=>c==='USD'?n*FX():n;
 function H(id){const h=S.h[id];if(!h)return null;const p=P[id],v=p.cur==='USD'?h.u*p.price:h.v,g=v-h.cost;return{id,p,cur:p.cur,u:h.u,v,cost:h.cost,g,gp:g/h.cost*100,vr:inR(v,p.cur),cr:inR(h.cost,p.cur),avg:h.u?h.cost/h.u:0,day:v-v/(1+dayPc(id)/100),dayR:0}}
@@ -984,7 +995,7 @@ const hasAny=()=>S.cust==='old'||S.orders.length||S.pend.length||cashV()>0;
 const openTx=()=>'Starts when the US market opens, '+C0().open;
 function pendItems(){
   const a=[];
-  S.orders.filter(o=>o.st==='Pending').forEach(o=>a.push(li(ci('clock'),`${o.side} ${P[o.p].name}`,`${fm(o.amt+(o.side==='Buy'&&o.cur==='USD'?o.fee:0),o.cur)}. ${o.ot==='Limit'?'Waiting for the price':o.cur==='USD'?openTx():'Placed at the next cut-off'}`,tagS('Pending'),'go','order/'+o.id)));
+  S.orders.filter(o=>o.st==='Pending').forEach(o=>a.push(li(ci('clock'),`${o.side} ${P[o.p].name}`,`${fm(o.amt+feeTop(o),o.cur)}. ${o.ot==='Limit'?'Waiting for the price':o.cur==='USD'?openTx():'Placed at the next cut-off'}`,tagS('Pending'),'go','order/'+o.id)));
   S.pend.forEach(p=>a.push(p.k==='dep'?li(ci('arrow-down','in'),`${fm(p.amt,p.cur)} not received yet`,`${p.how}, expected by ${wd(p.by,0)}`,'','go','pend/'+p.id):li(ci('arrow-up-right','out'),`${fm(p.amt,p.cur)} on its way to your bank`,`Expected by ${wd(p.by,0)}`,'','go','pend/'+p.id)));
   S.sched.filter(s=>s.st==='Active').forEach(s=>a.push(li(ci('calendar-blank','mint'),'Next monthly investment',`${fm(s.amt,s.cur)} in ${P[s.p].name} on ${wd(nextOn(s.day))}`,'','go','sched/'+s.id)));
   if(S.fund&&S.fund.st==='Active')a.push(li(ci('repeat','mint'),'Next debit order',`${fm(S.fund.amt)} to your SA Rand wallet on ${wd(nextOn(S.fund.day))}`,'','go','fund'));
@@ -1083,11 +1094,11 @@ function recurV(){
   ${!ZA()?note('info','Monthly investments are paid from your US Dollar wallet. If it does not have enough money on the day, the order is not placed and we let you know.'):`<section class="card">${head('Money for your monthly investments')}${S.fund?li(ci('repeat','mint'),'Monthly debit order into your SA Rand wallet',S.fund.st==='Active'?`${fm(S.fund.amt)}, next on ${wd(nextOn(S.fund.day))}`:`${fm(S.fund.amt)}, paused`,tagS(S.fund.st),'go','fund'):li(ci('repeat','mint'),'Fund your wallet every month','One monthly debit order tops up your SA Rand wallet. Your monthly investments buy from it.','','go','add/ZAR/monthly')}</section>`}`;
 }
 VIEWS.order=id=>{
-  const o=S.orders.find(x=>x.id===id),p=P[o.p],us=o.cur==='USD',done=o.st==='Completed',pen=o.st==='Pending',buy=o.side==='Buy',bad=!done&&!pen;
+  const o=S.orders.find(x=>x.id===id),p=P[o.p],us=o.cur==='USD',ot=onTop(p),done=o.st==='Completed',pen=o.st==='Pending',buy=o.side==='Buy',bad=!done&&!pen;
   const tl=[['Order received',dt(o.d)+(pen?', 09:12':''),'f'],...(bad?[]:[[us?(o.ot==='Limit'?`Waiting for ${fm(o.lim,'USD')}`:'Placed on the US market'):'Placed at the cut-off',pen?(us?(o.ot==='Limit'?'Until the end of the day':'Today at '+C0().open):'Next cut-off'):dt(o.d),pen?'':'f']]),done||pen?[buy?'Added to your holdings':`Money in your ${WN[o.cur]}`,done?dt(biz(buy?0:us?1:3,o.d)):'We let you know',done?'f':'']:[o.st,o.why,o.st==='Failed'?'x':'o']];
   return{t:`${o.side} ${sn(p)}`,crumb:'Orders',thin:1,acts:'',body:`<section class="card"><div class="row">${co(p,'lg')}<div style="flex:1"><h2>${p.name}</h2><p class="g2">${o.side}${o.rec?', monthly investment':''}</p></div>${tagS(o.st)}</div><p class="big tnum mt12">${oAmt(o)}</p>
     <div class="hr"></div><ul class="tl">${tl.map(([a,b,k])=>`<li class="${k}"><span class="p">${k==='f'?ic('check',13):k?ic('x',13):''}</span><span><b>${a}</b><span class="g2 sm">${b}</span></span></li>`).join('')}</ul></section>
-   <section class="card">${head('Details')}${kv('Date',dt(o.d))}${us?kv('Order type',o.ot==='Limit'?`Limit, ${fm(o.lim,'USD')}`:'Market'):''}${o.u&&!bad?kv(pen?'Units, estimate':'Units',o.u.toFixed(4)):''}${o.px&&!bad?kv(pen?'Last price':'Price per unit',fm(o.px,o.cur)):''}${o.fees?kv('Platform fee',fm(o.fees.plat),'sub')+kv('Advisory fee',fm(o.fees.adv),'sub')+kv('Brokerage fee',fm(o.fees.br),'sub'):us&&!bad?kv('Brokerage fee',fm(o.fee,'USD')):''}${kv(buy?'Paid from':'Paid to',WN[o.cur])}${bad?'':kv(buy?(us?'Total':'Invested'):'You receive',fm(us?o.amt+(buy?o.fee:-o.fee):o.amt-(o.fee||0),o.cur),'tot')}</section>
+   <section class="card">${head('Details')}${kv('Date',dt(o.d))}${us?kv('Order type',o.ot==='Limit'?`Limit, ${fm(o.lim,'USD')}`:'Market'):''}${o.u&&!bad?kv(pen?'Units, estimate':'Units',o.u.toFixed(4)):''}${o.px&&!bad?kv(pen?'Last price':'Price per unit',fm(o.px,o.cur)):''}${bad?'':(o.fees?kv('Platform fee',fm(o.fees.plat),'sub')+kv('Advisory fee',fm(o.fees.adv),'sub')+kv('Brokerage fee',fm(o.fees.br),'sub'):kv(p.type==='Savings'?`Fee to ${buy?'buy':'sell'}`:'Brokerage fee',fm(o.fee-(o.idf||0),o.cur)))+(o.idf?kv('Identity check, once',fm(o.idf),o.fees?'sub':''):'')}${kv(buy?'Paid from':'Paid to',WN[o.cur])}${bad?'':kv(buy?(ot?'Total':'Invested'):'You receive',fm(buy&&ot?o.amt+o.fee:o.amt-o.fee,o.cur),'tot')}</section>
    <div class="acts">${pen?btn('Cancel order','sheet','cancel/'+id,'sec'):done?btn(ic('file-text',18)+'Trade confirmation','sheet','doc/trade/'+id,'sec'):btn('Try again','go',(buy?'buy/':'sell/')+o.p)}${btn('See '+sn(p),'go','p/'+o.p,'sec')}</div>`};
 };
 VIEWS.sched=id=>{
@@ -1104,7 +1115,7 @@ VIEWS.fund=()=>{const f=S.fund;if(!f)return VIEWS.add('ZAR','monthly');const b=S
    <section class="card">${head('Past collections')}${past.length?past.map(actLi).join(''):'<p class="g2">The first collection shows here.</p>'}</section>`}};
 
 const AI={Deposit:['arrow-down','in'],Withdrawal:['arrow-up-right','out'],Buy:['trend-up',''],Sell:['arrows-down-up',''],Dividend:['coins','in'],Interest:['percent','in'],Fee:['percent','fee']};
-const aName=a=>a.t==='Deposit'?a.how:a.t==='Withdrawal'?'To '+a.to:a.t==='Fee'?`Brokerage fee, ${P[a.p].id}`:P[a.p]?P[a.p].name:a.t;
+const aName=a=>a.t==='Deposit'?a.how:a.t==='Withdrawal'?'To '+a.to:a.t==='Fee'?(P[a.p].type==='Savings'?'Smart Saver fee':`Brokerage fee, ${P[a.p].id}`):P[a.p]?P[a.p].name:a.t;
 const actLi=a=>li(ci(...AI[a.t]),aName(a),`${a.t}, ${dt(a.d)}`,`<b class="tnum nw ${a.amt>0?'pos':''}">${fs(a.amt,a.cur)}</b>`,'go','act/'+a.id);
 const AG={All:()=>1,'Money in and out':a=>a.t==='Deposit'||a.t==='Withdrawal','Buys and sells':a=>a.t==='Buy'||a.t==='Sell',Income:a=>a.t==='Dividend'||a.t==='Interest',Fees:a=>a.t==='Fee'};
 function activityV(){
@@ -1113,8 +1124,8 @@ function activityV(){
   const sm=(t,c)=>S.acts.filter(a=>a.t===t&&a.cur===c).reduce((x,a)=>x+Math.abs(a.amt),0);
   let topx='';
   if(f.t==='Income')topx=`<section class="card sum3"><div><p class="g2 sm">Income in 2026, dollars</p><p class="mid tnum">${fm(sm('Dividend','USD'),'USD')}</p></div>${ZA()?`<div><p class="g2 sm">Income in 2026, rand</p><p class="mid tnum">${fm(0)}</p></div>`:''}<div><p class="g2 sm">Where it goes</p><p class="m mt4">Into your wallet, ready to invest</p></div></section>`;
-  if(f.t==='Fees'){const o=S.orders.filter(x=>x.fees&&x.st==='Completed'),t=k=>o.reduce((a,x)=>a+x.fees[k],0),z=t('plat')+t('adv')+t('br'),u=sm('Fee','USD');
-    topx=`<section class="card">${head('What the fees were for',lnk('How fees work','sheet','fees'))}<div class="grid2" style="margin-top:0">${ZA()?`<div>${kv('Platform fee',fm(t('plat')))}${kv('Advisory fee',fm(t('adv')))}${kv('Brokerage fee',fm(t('br')))}${kv('South African portfolios, 2026',fm(z),'tot')}</div>`:''}<div>${kv('Brokerage fee',fm(u,'USD'))}${kv('US shares and ETFs, 2026',fm(u,'USD'),'tot')}</div></div><p class="sm g2 mt8">${ZA()?'Fees on South African portfolios are taken from the amount you pay, so they are part of each purchase. ':''}Fees on US trades are listed below.</p></section>`}
+  if(f.t==='Fees'){const o=S.orders.filter(x=>x.fees&&x.st==='Completed'),t=k=>o.reduce((a,x)=>a+x.fees[k],0),v=sm('Fee','ZAR'),i=o.reduce((a,x)=>a+(x.idf||0),0),z=t('plat')+t('adv')+t('br')+v+i,u=sm('Fee','USD');
+    topx=`<section class="card">${head('What the fees were for',lnk('How fees work','sheet','fees'))}<div class="grid2" style="margin-top:0">${ZA()?`<div>${kv('Platform fee',fm(t('plat')))}${kv('Advisory fee',fm(t('adv')))}${kv('Brokerage fee',fm(t('br')))}${i?kv('Identity check, once',fm(i)):''}${v?kv('Smart Saver fee',fm(v)):''}${kv('South African investments, 2026',fm(z),'tot')}</div>`:''}<div>${kv('Brokerage fee',fm(u,'USD'))}${kv('US shares and ETFs, 2026',fm(u,'USD'),'tot')}</div></div><p class="sm g2 mt8">${ZA()?'Fees on South African portfolios are taken from the amount you pay, so they are part of each purchase. Smart Saver and US fees are listed below.':'Fees on US trades are listed below.'}</p></section>`}
   return pills(Object.keys(AG).map(k=>[k,k]),f.t,'atype','keep')+`<div class="mt16">${topx}<section class="card flush"><div class="tr th" style="--cols:${cols};border-top:0"><span>Date</span><span>Description</span><span>Type</span><span class="w2">Wallet</span><span class="r">Amount</span><span></span></div>
    ${pg.length?pg.map(a=>`<button class="tr" style="--cols:${cols}" ${A('go','act/'+a.id)}><span class="only-w g2">${dt(a.d)}</span><span class="nm">${ci(...AI[a.t])}<span><b>${aName(a)}</b><span class="sm g2 only-n">${a.t}, ${dt(a.d)}</span></span></span><span class="only-w">${tagT(a.t)}</span><span class="only-w w2 g2">${WN[a.cur]}</span><b class="r tnum b ${a.amt>0?'pos':''}">${fs(a.amt,a.cur)}</b><span class="only-w mut">${ic('caret-right',16)}</span></button>`).join(''):empty('coins','Nothing here yet','It shows here as soon as it happens.')}${pager(m.length,f.page,'apage')}</section></div>`;
 }
@@ -1122,7 +1133,7 @@ ACT.atype=v=>{S.act={t:v,page:0};render()};ACT.apage=v=>{S.act.page=+v;render()}
 VIEWS.act=id=>{
   const a=S.acts.find(x=>x.id===id),p=a.p&&P[a.p],o=a.o&&S.orders.find(x=>x.id===a.o),us=a.cur==='USD';
   const T={Deposit:()=>kv('How',a.how)+kv('Paid into',WN[a.cur])+kv('Status','Received'),Withdrawal:()=>kv('Paid to',a.to)+kv('Taken from',WN[a.cur])+kv('Status','Paid'),
-    Dividend:()=>kv('From',p.name)+kv('What it is','Your share of the income the fund received')+kv('Paid into',WN[a.cur]),Fee:()=>kv('For',`${o.side} ${p.name}`)+kv('Order amount',oAmt(o))+kv('Rate',`${FEES.us}% of the order, at least $1`)+kv('Taken from',WN[a.cur])}[a.t];
+    Dividend:()=>kv('From',p.name)+kv('What it is','Your share of the income the fund received')+kv('Paid into',WN[a.cur]),Fee:()=>kv('For',`${o.side} ${p.name}`)+kv('Order amount',oAmt(o))+kv('Rate',p.type==='Savings'?pct(SV)+' of the order':`${FEES.us}% of the order, at least $1`)+kv('Taken from',WN[a.cur])}[a.t];
   const body=T?T():kv('Investment',p.name)+(o.u?kv('Units',o.u.toFixed(4))+kv('Price per unit',fm(o.px,a.cur)):'')+kv(a.t==='Buy'?'Paid from':'Paid to',WN[a.cur])+kv('Status','Completed');
   return{t:a.t,crumb:'Activity',thin:1,body:`<section class="card"><div class="row">${ci(...AI[a.t])}<div><h2>${aName(a)}</h2><p class="g2">${dt(a.d)}</p></div></div><p class="big tnum mt12 ${a.amt>0?'pos':''}">${fs(a.amt,a.cur)}</p><div class="hr"></div>${body}${kv('Reference','V22-'+(1000+parseInt(a.id.slice(1))))}</section>
    <div class="acts">${o?btn('See the order','go','order/'+o.id,'sec'):p?btn('See '+sn(p),'go','p/'+p.id,'sec'):btn('See the wallet','go','wallet/'+a.cur,'sec')}${a.t==='Dividend'?btn('Ask Tara about dividends','sheet','tara','sec'):btn('Something wrong?','sheet','help','sec')}</div>`};
@@ -1222,7 +1233,7 @@ ACT.aldel=v=>{S.alerts.splice(+v,1);toast('Price alert removed');render()};
 /* ---------- compare ---------- */
 VIEWS.compare=()=>{
   const c=S.cmp.map(id=>P[id]);if(!c.length)return{t:'Compare',crumb:'Browse',body:`<section class="card">${empty('scales','Nothing to compare yet','Choose Compare next to an investment. You can put up to three side by side.',btn('Browse investments','cat','All'))}</section>`};
-  const R=[['Type',p=>p.type],['Risk level',p=>`${bars(p.risk)}<br><span class="mt4" style="display:inline-block">${RISK[p.risk]}</span>`],['Your profile',p=>S.risk?(above(p)?'Above your profile':'Within your profile'):'Not set yet'],['Last 12 months',p=>`<b class="${cl(p.y1)}">${pc(p.y1)}</b>`],['Price',p=>p.price?fm(p.price,p.cur):'No unit price'],['Minimum',p=>fm(p.min,p.cur,0)],['Paid from',p=>WN[p.cur]],['Fees to buy',p=>p.cur==='USD'?`${FEES.us}%, at least $1`:p.type==='Savings'?'0.50% a year':`${(FEES.plat+FEES.adv+FEES.br).toFixed(2)}% in total`],['What it holds',p=>p.holds],['Shariah compliant',p=>p.sh?'Yes':'No'],['Often used for',p=>p.good]];
+  const R=[['Type',p=>p.type],['Risk level',p=>`${bars(p.risk)}<br><span class="mt4" style="display:inline-block">${RISK[p.risk]}</span>`],['Your profile',p=>S.risk?(above(p)?'Above your profile':'Within your profile'):'Not set yet'],['Last 12 months',p=>`<b class="${cl(p.y1)}">${pc(p.y1)}</b>`],['Price',p=>p.price?fm(p.price,p.cur):'No unit price'],['Minimum',p=>fm(p.min,p.cur,0)],['Paid from',p=>WN[p.cur]],['Fees to buy',p=>p.cur==='USD'?`${FEES.us}%, at least $1`:p.type==='Savings'?pct(SV):`${pct(FEES.plat+FEES.adv+FEES.br)} in total`],['What it holds',p=>p.holds],['Shariah compliant',p=>p.sh?'Yes':'No'],['Often used for',p=>p.good]];
   return{t:'Compare',crumb:'Browse',body:`<section class="card flush"><div class="cmp n${c.length}">${`<span class="h t only-w"></span>`+c.map(p=>`<div class="t hd">${co(p)}<button class="b lk" ${A('go','p/'+p.id)}>${p.name}</button><button class="rm" ${A('cmp',p.id)} aria-label="Remove ${esc(p.name)}">${ic('x',16)}</button></div>`).join('')}
    ${R.map(([l,g])=>`<span class="h">${l}</span>${c.map(p=>`<div>${g(p)}</div>`).join('')}`).join('')}
    <span class="h only-w"></span>${c.map(p=>`<div>${btn('Buy','go','buy/'+p.id,'primary s')}</div>`).join('')}</div></section>${c.length<3?`<div class="acts">${btn(ic('plus',16)+'Add another','cat','All','sec')}</div>`:''}${past}`};
@@ -1241,7 +1252,7 @@ VIEWS.p=id=>{
    <div class="st4 mt12"><div><span>Last month</span><b class="${cl(p.m1)}">${pc(p.m1)}</b></div><div><span>Last 12 months</span><b class="${cl(p.y1)}">${pc(p.y1)}</b></div></div>${past}</section>`;
   const about=`<section class="card">${head(p.type==='Portfolio'?'About this portfolio':'About '+(p.type==='Stock'?'this company':'this investment'))}<p>${p.desc}</p>${kv('What it holds',p.holds)}${kv('Often used for',p.good)}${p.gold?`<div class="mt8">${lnk('Understand gold ETFs','go','guide/g5')}</div>`:''}</section>`;
   const facts=`<section class="card">${head('Key facts')}${kv('Type',tagT(p.type))}${kv('Risk level',`${bars(p.risk)} ${RISK[p.risk]}`)}${S.risk&&!soon?`<p class="sm ${ab?'':'g2'}" style="text-align:right${ab?';color:var(--warn)':''}">${ab?`Above your risk profile (${RISK[S.risk]})`:`Within your risk profile (${RISK[S.risk]})`}</p>`:''}${p.sh?kv('Shariah compliant','<span class="tag mint">Yes</span>'):''}${soon?'':kv('Minimum',fm(p.min,p.cur,0))}${soon?'':kv('Paid from',WN[p.cur])}${p.ex?kv('Exchange',p.ex):''}${us?kv('Market hours',C0().hours):''}${p.type==='Savings'?kv('Orders before 14:00','Go the same day'):''}</section>`;
-  const cost=soon?'':`<section class="card">${head('What it costs',lnk('All fees','sheet','fees'))}${us?kv('Brokerage fee',`${FEES.us}% of each trade, at least $1`):p.type==='Savings'?kv('Yearly fee','0.50%, already in the return'):kv('Platform fee',FEES.plat.toFixed(2)+'%')+kv('Advisory fee',FEES.adv.toFixed(2)+'%')+kv('Brokerage fee',FEES.br.toFixed(2)+'%')+`<p class="sm g2 mt4">On R1,000 you pay ${fm(sumFee(saFee(1000)))} and ${fm(1000-sumFee(saFee(1000)))} is invested.</p>`}</section>`;
+  const cost=soon?'':`<section class="card">${head('What it costs',lnk('All fees','sheet','fees'))}${us?kv('Brokerage fee',`${FEES.us}% of each trade, at least $1`):p.type==='Savings'?kv('Fee to buy',pct(SV))+kv('Fee to sell',pct(SV))+kv('Custody fee',pct(CUST)+' a year')+`<p class="sm g2 mt4">To invest R1,000 you pay ${fm(1000+svFee(1000))}.</p>`:kv('Platform fee',pct(FEES.plat))+kv('Advisory fee',pct(FEES.adv))+kv('Brokerage fee',pct(FEES.br))+kv('Custody fee',pct(CUST)+' a year')+`<p class="sm g2 mt4">On R1,000 you pay ${fm(sumFee(saFee(1000)))} and ${fm(1000-sumFee(saFee(1000)))} is invested.</p>`}</section>`;
   const more=soon?'':`<section class="card">${li(ci('file-text'),'Factsheet','What it holds, its risk and its fees','','sheet','doc/fact/'+id)}${us?li(ci('bell'),'Price alert','We let you know when it reaches your price','','sheet','alert/'+id):''}${li(ci('scales'),S.cmp.includes(id)?'Added to compare':'Compare','Put up to three side by side','','cmpgo',id)}${no?'':li(ci('repeat'),'Invest every month',us?'From $1':`From ${fm(p.min,p.cur,0)}`,'','monthly',id)}</section>`;
   return{t:p.name,crumb:'Back',star:star(id),acts:`${star(id)}${acts}`,dock:acts,body:`<div class="row idr">${co(p,'lg')}<span class="g2">${p.ex?p.id+(p.sub?', '+p.sub:'')+', '+p.ex:p.type+', '+p.mkt}</span></div>${no&&!soon?note('globe',`<b>You can\u2019t buy this${usP()?'':' yet'}.</b> ${noTx()}`,'warn'):''}<div class="gridp mt12"><div class="stack">${hold}${pr}${about}</div><div class="stack">${facts}${cost}${more}${us?'<p class="sm g2">Execution-only. No investment advice is provided. Quotes: SIP (15-minute delayed).</p>':p.type==='Savings'?'<p class="sm g2">Returns vary. Your capital is at risk.</p>':'<p class="sm g2">The value of your investment can fall as well as rise.</p>'}</div></div>`};
 };
@@ -1269,7 +1280,7 @@ ACT.chdone=()=>{
 /* the same guides for somebody without a rand wallet */
 const GX={g1:{ti:'Shares and ETFs',b:GUIDES[0].b.slice(0,2)},
   g3:{tx:'Your dollar wallet, and the exchange rate.',b:[['One wallet','US shares and ETFs are paid from your US Dollar wallet. Dividends and money from sales come back to it.'],GUIDES[2].b[2],['When the exchange rate moves','US shares are priced in dollars. If you spend another currency at home, its exchange rate with the dollar also changes what your investments are worth to you.']]},
-  g4:{b:GUIDES[3].b.slice(1)},g5:{b:[...GOLDG.b.slice(0,2),['What to watch','The price of gold can fall for years at a time.']]}};
+  g4:{b:[GUIDES[3].b[2],['Your plan','The brokerage fee is lower on the Basic and Premium plans.']]},g5:{b:[...GOLDG.b.slice(0,2),['What to watch','The price of gold can fall for years at a time.']]}};
 const gd=g=>ZA()||!GX[g.id]?g:Object.assign({},g,GX[g.id]),guides=()=>GUIDES.map(gd);
 VIEWS.guide=id=>{const g=gd([...GUIDES,GOLDG,RATEG].find(x=>x.id===id));return{t:g.ti,crumb:'Back',thin:1,body:`<section class="card">${g.b.map(([a,b],i)=>`${i?'<div class="hr"></div>':''}<h3>${a}</h3><p class="mt4 g2" style="font-size:15px;line-height:23px">${b}</p>`).join('')}</section>${id==='g5'?`<div class="acts">${btn('See the Gold ETF','go','p/GLD')}</div>`:id==='g4'?`<div class="acts">${btn('See the fees for each plan','sheet','fees','sec')}</div>`:id==='g3'?`<div class="acts">${btn('Add dollars','go','add/USD','sec')}</div>`:id==='g2'?`<div class="acts">${btn('Your risk profile','go','settings/risk','sec')}</div>`:''}`}};
 
@@ -1325,7 +1336,7 @@ ACT.lkok=()=>{const f=S.lk,g=S.goals.find(x=>x.id===f.g),l=g.links.find(x=>x[0]=
 
 /* ---------- buy ---------- */
 const newId=k=>k+(S.seq++);
-const maxBuy=(p,a)=>p.cur==='USD'?Math.max(0,Math.floor((a-usFee(a))*100)/100):a;
+const maxBuy=(p,a)=>p.cur==='USD'?Math.max(0,Math.floor((a-usFee(a))*100)/100):p.type==='Savings'?Math.max(0,Math.floor((a-idFee(p))/(1+SV/100)*100+1e-6)/100):a;
 const quickOf=p=>p.cur==='USD'?[50,100,250]:p.type==='Savings'?[100,500,1000]:[500,1000,2500];
 const use=(k,init,keep)=>{S.flows=S.flows||{};const e=S.flows[k];S.flow=e&&(keep||!e.done)?e:(S.flows[k]=Object.assign({k},init))};
 /* the number and the document we ask for, by country */
@@ -1350,18 +1361,18 @@ INP.famt=v=>{S.flow.amt=v;S.flow.q=0;render()};
 const err=t=>`<p class="err" role="alert">${ic('warning-circle',16)}<span>${t}</span></p>`;
 const two=(a,b)=>({body:flowBtns(a+b),dock:a+b});
 VIEWS.buy=(id,st='1')=>{
-  const p=P[id],f=S.flow,us=p.cur==='USD',a=num(f.amt),mon=f.freq==='m',av=avail(p.cur),c=p.cur,fee=us?usFee(a):p.type==='Portfolio'?sumFee(saFee(a)):0,sf=saFee(a),tot=us?a+fee:a,low=a>0&&a<p.min,over=!mon&&tot>av+.001;
+  const p=P[id],f=S.flow,us=p.cur==='USD',a=num(f.amt),mon=f.freq==='m',av=avail(p.cur),c=p.cur,ot=onTop(p),idf=idFee(p),fee=Math.round((buyFee(p,a)+idf)*100)/100,sf=saFee(a),tot=ot?a+fee:a,low=a>0&&a<p.min,over=!mon&&tot>av+.001;
   const t='Buy '+(p.type==='Portfolio'||p.type==='Savings'?p.name:p.id),lp=f.ot==='l'?num(f.lim):p.price;
   if(st==='3'){
-    const nd=nextOn(+f.day);
+    const nd=nextOn(+f.day),o=!mon&&S.orders.find(x=>x.id===f.done);
     return{t:mon?'Monthly investment':'Order received',crumb:'Overview',thin:1,flow:1,body:`<section class="card"><span class="hero ${mon?'':'wait'}">${ic(mon?'check':'clock',28)}</span><h2>${mon?'You\u2019re all set':'Your order is in'}</h2><p class="g2 mt4" style="font-size:15px;line-height:22px">${mon?`We invest ${fm(a,c)} in ${p.name} on the ${ord(+f.day)} of every month, starting on ${wd(nd)}.`:us?(f.ot==='l'?`We buy it if the price is ${fm(lp,'USD')} or lower while the US market is open today.`:'The US market opens at '+C0().open+'. Your order is placed then, and we let you know when it is completed.'):p.type==='Savings'?'It was placed before 14:00, so it goes today. We let you know when it is completed.':`We have received your order for ${p.name}. It is placed at the next cut-off, and we let you know when it is completed.`}</p>
-      <div class="hr"></div>${kv('Investment',p.name)}${kv(mon?'Every month':'Amount',fm(a,c))}${mon?kv('Paid from',WN[c]):kv(us?'Held in your wallet':'Paid from',us?fm(tot,c):WN[c])}${mon?'':kv('Status',tagS('Pending'))}
+      <div class="hr"></div>${kv('Investment',p.name)}${kv(mon?'Every month':'Amount',fm(a,c))}${mon?kv('Paid from',WN[c]):kv(ot?'Held in your wallet':'Paid from',ot?fm(o.amt+feeTop(o),c):WN[c])}${mon?'':kv('Status',tagS('Pending'))}
       ${flowBtns(btn(mon?'See the details':'See the order','go',(mon?'sched/':'order/')+f.done,'sec')+btn('Done','tab','overview'))}</section>
       ${mon&&c==='ZAR'&&!S.fund?`<section class="card">${li(ci('repeat','mint'),'Fund your wallet every month','One monthly debit order tops up your SA Rand wallet, so this never runs short','','go','add/ZAR/monthly')}</section>`:mon?'':note('info','Changed your mind? You can cancel the order until it is placed.')}`,dock:btn(mon?'See the details':'See the order','go',(mon?'sched/':'order/')+f.done,'sec')+btn('Done','tab','overview')};
   }
   const cost=us?kv('Investment',fm(a,c))+kv(`Brokerage fee (${FEES.us}%, at least $1)`,fm(fee,c))+kv('Total',fm(tot,c),'tot')+`<p class="sm g2">${lp?`About ${(a/lp).toFixed(4)} units at ${fm(lp,c)}. `:''}The final number depends on the price when it is placed.</p>`
-    :p.type==='Savings'?kv('You pay',fm(a))+kv('Fee to buy','None')+`<p class="sm g2">The yearly fee of 0.50% is already in the return.</p>`
-    :kv('You pay',fm(a))+kv(`Platform fee (${FEES.plat.toFixed(2)}%)`,fm(sf.plat),'sub')+kv(`Advisory fee (${FEES.adv.toFixed(2)}%)`,fm(sf.adv),'sub')+kv(`Brokerage fee (${FEES.br.toFixed(2)}%)`,fm(sf.br),'sub')+kv('Fees in total',fm(fee))+kv('Invested for you',fm(a-fee),'tot')+'<p class="sm g2">The fees are taken from the amount you pay.</p>';
+    :p.type==='Savings'?kv('Investment',fm(a))+kv(`Fee to buy (${pct(SV)})`,fm(svFee(a)))+(idf?kv('Identity check, once',fm(idf)):'')+kv('Total',fm(tot),'tot')+`<p class="sm g2">The ${idf?'fees are':'fee is'} added to the amount you invest. After that you pay a custody fee of ${pct(CUST)} a year.</p>`
+    :kv('You pay',fm(a))+kv(`Platform fee (${pct(FEES.plat)})`,fm(sf.plat),'sub')+kv(`Advisory fee (${pct(FEES.adv)})`,fm(sf.adv),'sub')+kv(`Brokerage fee (${pct(FEES.br)})`,fm(sf.br),'sub')+(idf?kv('Identity check, once',fm(idf),'sub'):'')+kv('Fees in total',fm(fee))+kv('Invested for you',fm(a-fee),'tot')+`<p class="sm g2">The fees are taken from the amount you pay. After that you pay a custody fee of ${pct(CUST)} a year.</p>`;
   if(st==='2'){
     const ab=above(p),roa=p.type==='Portfolio',ok=(!ab||f.a)&&(!roa||f.b),b=two(btn('Back','back','','sec'),btn(mon?'Confirm monthly investment':'Confirm order','buyok',id,'primary',ok?'':'disabled'));
     return{t:'Check your order',crumb:'Back',thin:1,flow:1,dock:b.dock,body:`${steps(2)}<section class="card"><div class="row">${co(p,'lg')}<div><h2>${p.name}</h2><p class="g2">${p.type}, ${RISK[p.risk]} risk</p></div></div><div class="hr"></div>
@@ -1373,7 +1384,7 @@ VIEWS.buy=(id,st='1')=>{
   const ok=a>0&&!low&&!over&&(f.ot==='m'||lp>0),q=quickOf(p),mx=maxBuy(p,av),b=btn(S.risk?'Review':'Continue','buynext',id,'primary full',ok?'':'disabled');
   return{t,crumb:'Back',thin:1,flow:1,dock:b,body:`${steps(1)}<section class="card"><div class="row mb12">${co(p,'lg')}<div><h2>${p.name}</h2><p class="g2">${p.price?`Last close ${fm(p.price,c)}`:p.type==='Savings'?'Returns vary':'Managed portfolio'}</p></div></div>${payFrom(c)}${amtBox('ba',SY[c],f.amt)}
     <div class="quick">${q.map(x=>`<button class="${a===x?'on':''}" ${A('f','amt='+x)}>${fm(x,c,0)}</button>`).join('')}<button class="${a===mx&&mx>0?'on':''}" ${A('f','amt='+mx)}>Max</button></div>
-    ${low?err(`The minimum for this investment is ${fm(p.min,c,0)}.`):over?err(`${us?`With the fee you need ${fm(tot,c)}. `:''}You have ${fm(av,c)} in your ${WN[c]}. Choose a smaller amount or add money.`):''}
+    ${low?err(`The minimum for this investment is ${fm(p.min,c,0)}.`):over?err(`${ot?`With the fee${idf?'s':''} you need ${fm(tot,c)}. `:''}You have ${fm(av,c)} in your ${WN[c]}. Choose a smaller amount or add money.`):''}
     <p class="lab">How often?</p>${seg([['f1','Once'],['fm','Every month']],mon?'fm':'f1','ffreq')}
     ${mon?`<label class="lab" for="bday">Day of the month</label>${sel('bday',[1,5,10,15,20,25].map(d=>[d,`On the ${ord(d)}`]),f.day)}<p class="sm g2 mt8">First investment on ${wd(nextOn(+f.day))}. If your wallet does not have enough money on the day, the order is not placed and we let you know.</p>`:''}
     ${us&&!mon?`<div class="between mt16"><span><span class="g2">Order type</span><br><b class="b">${f.ot==='l'?`Limit, ${lp?fm(lp,c)+' or lower':'no price yet'}`:'Market, at the price when it is placed'}</b></span><button class="lnk" ${A('sheet','otype')}>Change</button></div>`:''}</section>
@@ -1384,15 +1395,15 @@ ACT.buynext=id=>{if(!S.risk){if(S.cust==='new'&&(S.kyc!=='ok'||!S.agreed)){ACT.s
 ACT.buyok=id=>{
   const p=P[id],f=S.flow,a=num(f.amt),us=p.cur==='USD';
   if(f.freq==='m'){const r=newId('R');S.sched.push({id:r,p:id,cur:p.cur,amt:a,day:+f.day,st:'Active',since:NOW});f.done=r}
-  else{const o=newId('N'),lp=f.ot==='l'?num(f.lim):p.price,x={id:o,d:NOW,p:id,side:'Buy',ot:f.ot==='l'?'Limit':'Market',lim:f.ot==='l'?lp:0,cur:p.cur,amt:a,st:'Pending'};if(us){x.fee=usFee(a);x.u=a/lp;x.px=lp}else if(p.type==='Portfolio'){x.fees=saFee(a);x.fee=sumFee(x.fees)}else x.fee=0;S.orders.unshift(x);f.done=o;S.notes.unshift(['clock','We have received your order',`Buy ${p.name}, ${fm(a,p.cur)}.`,'Today','order/'+o]);S.read++}
+  else{const o=newId('N'),lp=f.ot==='l'?num(f.lim):p.price,x={id:o,d:NOW,p:id,side:'Buy',ot:f.ot==='l'?'Limit':'Market',lim:f.ot==='l'?lp:0,cur:p.cur,amt:a,st:'Pending'},i=idFee(p);if(us){x.u=a/lp;x.px=lp}else if(p.type==='Portfolio')x.fees=saFee(a);if(i)x.idf=i;x.fee=Math.round((buyFee(p,a)+i)*100)/100;S.orders.unshift(x);f.done=o;S.notes.unshift(['clock','We have received your order',`Buy ${p.name}, ${fm(a,p.cur)}.`,'Today','order/'+o]);S.read++}
   S.hist=[['overview',0]];S.route='buy/'+id+'/3';S.sheet=null;render(0);
 };
 
 /* ---------- sell ---------- */
 VIEWS.sell=(id,st='1')=>{
   const p=P[id],h=H(id),f=S.flow,c=p.cur,us=c==='USD';if(!h)return VIEWS.p(id);
-  const pend=S.orders.filter(o=>o.p===id&&o.side==='Sell'&&o.st==='Pending').reduce((x,o)=>x+o.amt,0),so=st==='3'&&S.orders.find(o=>o.id===f.done),mx=Math.floor((h.v-pend)*100+.5)/100,a=so?so.amt:f.q?Math.floor(mx*f.q+.5)/100:num(f.amt),fee=us?usFee(a):p.type==='Savings'?0:Math.round(a*FEES.br)/100,by=us?biz(1):biz(3),over=a>mx+.001,gl=S.goals.filter(g=>g.links.some(l=>l[0]===id));
-  const cost=kv('You sell',fm(a,c))+(us?kv('Units, estimate',(a/p.price).toFixed(4)):'')+kv(us?`Brokerage fee (${FEES.us}%, at least $1)`:p.type==='Savings'?'Fee to sell':`Brokerage fee (${FEES.br.toFixed(2)}%)`,p.type==='Savings'?'None':fm(a?fee:0,c))+kv('You receive, estimate',fm(Math.max(0,a-(a?fee:0)),c),'tot');
+  const pend=S.orders.filter(o=>o.p===id&&o.side==='Sell'&&o.st==='Pending').reduce((x,o)=>x+o.amt,0),so=st==='3'&&S.orders.find(o=>o.id===f.done),mx=Math.floor((h.v-pend)*100+.5)/100,a=so?so.amt:f.q?Math.floor(mx*f.q+.5)/100:num(f.amt),fee=sellFee(p,a),by=us?biz(1):biz(3),over=a>mx+.001,gl=S.goals.filter(g=>g.links.some(l=>l[0]===id));
+  const cost=kv('You sell',fm(a,c))+(us?kv('Units, estimate',(a/p.price).toFixed(4)):'')+kv(us?`Brokerage fee (${FEES.us}%, at least $1)`:p.type==='Savings'?`Fee to sell (${pct(SV)})`:`Brokerage fee (${pct(FEES.br)})`,fm(a?fee:0,c))+kv('You receive, estimate',fm(Math.max(0,a-(a?fee:0)),c),'tot');
   if(st==='3')return{t:'Order received',crumb:'Overview',thin:1,flow:1,dock:btn('See the order','go','order/'+f.done,'sec')+btn('Done','tab','overview'),body:`<section class="card"><span class="hero wait">${ic('clock',28)}</span><h2>Your sale is in</h2><p class="g2 mt4" style="font-size:15px;line-height:22px">${us?`The US market opens at ${C0().open}. We sell then, and the money is usually in your US Dollar wallet on the next business day, ${wd(by)}.`:`Sale proceeds are expected in your SA Rand wallet within three business days, by ${wd(by)}.`}</p><div class="hr"></div>${cost}${kv('Status',tagS('Pending'))}${flowBtns(btn('See the order','go','order/'+f.done,'sec')+btn('Done','tab','overview'))}</section>${note('info','From your wallet you can invest again or withdraw to your bank account.')}`};
   if(st==='2'){const b=two(btn('Back','back','','sec'),btn('Confirm sale','sellok',id));return{t:'Check your sale',crumb:'Back',thin:1,flow:1,dock:b.dock,body:`${steps(2)}<section class="card"><div class="row">${co(p,'lg')}<div><h2>${p.name}</h2><p class="g2">Sell ${f.q===100?'everything':fm(a,c)}</p></div></div><div class="hr"></div>${cost}<div class="hr"></div>${kv('Paid to',WN[c])}${kv('Money in your wallet',(us?'Usually ':'By ')+wd(by))}${kv('When we sell',us?'Today, when the US market opens at '+C0().open:'At the next cut-off')}</section>${note('info','The price can change until the order is placed, so the final amount can be a little higher or lower.')}${b.body}`}}
   const ok=a>0&&!over,b=btn('Review','go','sell/'+id+'/2','primary full',ok?'':'disabled');
@@ -1402,7 +1413,7 @@ VIEWS.sell=(id,st='1')=>{
     <section class="card">${head('What you receive')}${cost}<p class="sm g2">Paid to your ${WN[c]}, ${us?'usually on the next business day':'within three business days'}.</p><div class="only-w mt16">${b}</div></section>`};
 };
 ACT.sq=v=>{S.flow.q=+v;render()};
-ACT.sellok=id=>{const p=P[id],h=H(id),f=S.flow,us=p.cur==='USD',pend=S.orders.filter(o=>o.p===id&&o.side==='Sell'&&o.st==='Pending').reduce((x,o)=>x+o.amt,0),mx=Math.floor((h.v-pend)*100+.5)/100,a=f.q?Math.floor(mx*f.q+.5)/100:num(f.amt),o=newId('N');S.orders.unshift({id:o,d:NOW,p:id,side:'Sell',ot:'Market',cur:p.cur,amt:a,fee:us?usFee(a):p.type==='Savings'?0:Math.round(a*FEES.br)/100,u:us?a/p.price:0,px:p.price,st:'Pending'});f.done=o;S.notes.unshift(['clock','We have received your sale',`Sell ${p.name}, ${fm(a,p.cur)}.`,'Today','order/'+o]);S.read++;S.hist=[['overview',0]];S.route='sell/'+id+'/3';render(0)};
+ACT.sellok=id=>{const p=P[id],h=H(id),f=S.flow,us=p.cur==='USD',pend=S.orders.filter(o=>o.p===id&&o.side==='Sell'&&o.st==='Pending').reduce((x,o)=>x+o.amt,0),mx=Math.floor((h.v-pend)*100+.5)/100,a=f.q?Math.floor(mx*f.q+.5)/100:num(f.amt),o=newId('N');S.orders.unshift({id:o,d:NOW,p:id,side:'Sell',ot:'Market',cur:p.cur,amt:a,fee:sellFee(p,a),u:us?a/p.price:0,px:p.price,st:'Pending'});f.done=o;S.notes.unshift(['clock','We have received your sale',`Sell ${p.name}, ${fm(a,p.cur)}.`,'Today','order/'+o]);S.read++;S.hist=[['overview',0]];S.route='sell/'+id+'/3';render(0)};
 
 /* ---------- add money ---------- */
 const REF='V22-SN-4821';
@@ -1511,12 +1522,12 @@ SH.filters=()=>{
    <h3 class="mt20">Minimum investment up to</h3><div class="fw mt8">${['Any','$1','R100','R500'].map(v=>`<button class="pill out ${f.min===v?'on':''}" aria-pressed="${f.min===v}" ${A('fmin',v)}>${v}</button>`).join('')}</div>`}`,
    foot:btn('Reset','fclear','','sec')+btn(n?`Show ${plural(n,'investment')}`:'No match','close','','primary',n?'':'disabled')};
 };
-SH.fees=()=>{const K=Object.keys(PLAN),r=(l,g,c='')=>`<span class="${c}">${l}</span>${K.map(k=>`<span class="r tnum ${c}">${g(PLAN[k])}</span>`).join('')}`,x=n=>n.toFixed(2)+'%';
-  return{t:'Fees for each plan',cls:'wide',body:`<div class="fee4"><span></span>${K.map(k=>`<b class="r b">${k}${k===S.plan?'<br><span class="tag mint">You</span>':''}</b>`).join('')}${!ZA()?'':`<span class="gh">South African portfolios</span>${r('Platform fee',p=>x(p.plat))}${r('Advisory fee',p=>x(p.adv))}${r('Brokerage fee',p=>x(p.br))}${r('In total',p=>x(p.plat+p.adv+p.br),'b')}`}<span class="gh">US shares and ETFs</span>${r('Brokerage fee, at least $1',p=>String(p.us)+'%')}</div>
-  <p class="g2 mt16">${ZA()?'Fees on South African portfolios are taken from the amount you pay. Smart Saver has a yearly fee of 0.50%, already taken off the return you see.':'The fee comes on top of the amount you invest. You see it before you confirm.'}</p>`,foot:btn('Close','close','','sec')}};
+SH.fees=()=>{const K=Object.keys(PLAN),r=(l,g,c='')=>`<span class="${c}">${l}</span>${K.map(k=>`<span class="r tnum ${c}">${g(PLAN[k])}</span>`).join('')}`,none=n=>n?fm(n,'ZAR',0):'None';
+  return{t:'Fees for each plan',cls:'wide',body:`<div class="fee4"><span></span>${K.map(k=>`<b class="r b">${k}${k===S.plan?'<br><span class="tag mint">You</span>':''}</b>`).join('')}${!ZA()?'':`<span class="gh">South African portfolios</span>${r('Platform fee',p=>pct(p.plat))}${r('Advisory fee',p=>pct(p.adv))}${r('Brokerage fee',p=>pct(p.br))}${r('In total',p=>pct(p.plat+p.adv+p.br),'b')}<span class="gh">Smart Saver</span>${r('Fee to buy or sell',()=>pct(SV))}<span class="gh">Portfolios and Smart Saver</span>${r('Custody fee, a year',()=>pct(CUST))}${r('Identity check, once',p=>none(p.id))}`}<span class="gh">US shares and ETFs</span>${r('Brokerage fee, at least $1',p=>pct(p.us))}</div>
+  <p class="g2 mt16">${ZA()?'Portfolio fees are taken from the amount you pay. When you sell, you pay only brokerage. The Smart Saver fee is added to the amount you invest.':'The fee comes on top of the amount you invest. You see it before you confirm.'}</p>`,foot:btn('Close','close','','sec')}};
 SH.otype=()=>{const f=S.flow,p=P[S.route.split('/')[1]],l=f.ot==='l',v=num(f.lim);return{t:'Order type',body:`<div role="radiogroup">${opt(!l,'f','ot=m','Market','Buy at the price when the order is placed.')}${opt(l,'f','ot=l','Limit','Buy only at your price or lower. It ends at the close of the day.')}</div>${l?`<label class="lab" for="lim">Your highest price</label><div class="amount"><span>$</span><input id="lim" data-i="lim" inputmode="decimal" value="${grp(f.lim)}" autocomplete="off"></div><p class="sm g2 mt8">Last close ${fm(p.price,'USD')}.</p>`:''}`,foot:btn('Done','close','','primary',l&&!v?'disabled':'')}};
 INP.lim=v=>{S.flow.lim=v;render()};
-SH.cancel=id=>{const o=S.orders.find(x=>x.id===id),b=o.side==='Buy',t=fm(o.amt+(o.cur==='USD'&&b?o.fee:0),o.cur);return{t:'Cancel this order?',body:`<p>${o.side} ${P[o.p].name}, ${oAmt(o)}.</p><p class="g2 mt8">${b?`${t} goes back to the money you can invest straight away.`:'Your holding stays as it is.'}</p>`,foot:btn('Keep the order','close','','sec')+btn('Cancel order','ocancel',id,'danger')}};
+SH.cancel=id=>{const o=S.orders.find(x=>x.id===id),b=o.side==='Buy',t=fm(o.amt+feeTop(o),o.cur);return{t:'Cancel this order?',body:`<p>${o.side} ${P[o.p].name}, ${oAmt(o)}.</p><p class="g2 mt8">${b?`${t} goes back to the money you can invest straight away.`:'Your holding stays as it is.'}</p>`,foot:btn('Keep the order','close','','sec')+btn('Cancel order','ocancel',id,'danger')}};
 ACT.ocancel=id=>{const o=S.orders.find(x=>x.id===id);o.st='Cancelled';o.why='You cancelled this order before it was placed. '+(o.side==='Buy'?'No money was taken.':'Nothing was sold.');S.sheet=null;toast('Order cancelled');S.route='order/'+id;render()};
 SH.schpause=id=>{const s=S.sched.find(x=>x.id===id);return{t:'Pause this investment?',body:'<p>We skip your monthly buys until you resume. Money already invested stays invested.</p>',foot:btn('Keep it active','close','','sec')+btn('Pause','schset',id+'/Paused')}};
 SH.schcancel=id=>{const s=S.sched.find(x=>x.id===id);return{t:'Cancel this monthly investment?',body:`<p>We stop buying ${P[s.p].name} every month. Money already invested stays invested.</p><p class="g2 mt8">If you only want a break, pause it instead.</p>`,foot:btn('Keep it','close','','sec')+btn('Cancel it','schdel',id,'danger')}};
@@ -1546,12 +1557,12 @@ SH.help=()=>{const e=S.hp=S.hp||{t:''};return{t:'Something wrong?',body:`<label 
 INP.hpt=v=>{S.hp.t=v;render()};ACT.hpok=()=>{S.hp=null;S.sheet=null;toast('Sent. We reply by email.');render()};
 SH.mail=(...a)=>{const id=a.join('/');return{t:'Email this document',body:`<p>We send a link to <b class="b">${S.me.email}</b>. The document opens after you sign in, so nobody else can read it.</p>`,foot:btn('Not now','close','','sec')+btn('Send the link','mailok',id)}};
 ACT.mailok=()=>{S.sheet=null;toast('Link sent to '+S.me.email);render()};
-SH.roa=id=>{const p=P[id],f=S.flow,a=num(f.amt),s=saFee(a);return{t:'Record of Advice',cls:'wide',body:`<div class="paper"><span class="tag grey">Sample document</span><h3>1. About you</h3><p>${S.me.first} ${S.me.last}. Risk profile: ${RISK[S.risk]}, set on ${dt(S.riskOn)}.</p><h3>2. The investment</h3><p>${p.name}. ${p.desc} Risk level: ${RISK[p.risk]}.</p><h3>3. How it fits</h3><p>${above(p)?`This portfolio is rated above your ${RISK[S.risk]} profile. It can fall further than you said you are comfortable with. You can still choose it.`:`The risk level is within your ${RISK[S.risk]} profile.`}</p><h3>4. What it costs</h3><p>On ${fm(a)}: platform ${fm(s.plat)}, advisory ${fm(s.adv)}, brokerage ${fm(s.br)}. In total ${fm(sumFee(s))}.</p><h3>5. What could go wrong</h3><p>The value can fall as well as rise, and you can get back less than you invested. Past performance is not an indicator of future performance.</p></div>`,foot:btn('Download','download','Record of Advice','sec')+btn('I have read it','roaok','')}};
+SH.roa=id=>{const p=P[id],f=S.flow,a=num(f.amt),s=saFee(a),i=idFee(p);return{t:'Record of Advice',cls:'wide',body:`<div class="paper"><span class="tag grey">Sample document</span><h3>1. About you</h3><p>${S.me.first} ${S.me.last}. Risk profile: ${RISK[S.risk]}, set on ${dt(S.riskOn)}.</p><h3>2. The investment</h3><p>${p.name}. ${p.desc} Risk level: ${RISK[p.risk]}.</p><h3>3. How it fits</h3><p>${above(p)?`This portfolio is rated above your ${RISK[S.risk]} profile. It can fall further than you said you are comfortable with. You can still choose it.`:`The risk level is within your ${RISK[S.risk]} profile.`}</p><h3>4. What it costs</h3><p>On ${fm(a)}: platform ${fm(s.plat)}, advisory ${fm(s.adv)}, brokerage ${fm(s.br)}${i?`, identity check ${fm(i)}`:''}. In total ${fm(sumFee(s)+i)}. After that, custody is ${pct(CUST)} a year.</p><h3>5. What could go wrong</h3><p>The value can fall as well as rise, and you can get back less than you invested. Past performance is not an indicator of future performance.</p></div>`,foot:btn('Download','download','Record of Advice','sec')+btn('I have read it','roaok','')}};
 ACT.roaok=()=>{S.flow.b=true;S.sheet=null;render()};
 SH.doc=(k,id)=>{
   const w=(t,b,x='')=>({t,cls:'wide',body:`<div class="paper"><div class="between"><span class="tag grey">Sample document</span><span class="g2">Vault22</span></div>${b}</div>`,foot:x||btn('Email','sheet',`mail/${k}/${id}`,'sec')+btn('Download','download',t)});
   if(k==='statement'){const m=+id,a=S.acts.filter(x=>x.d.getMonth()===m),z=c=>a.filter(x=>x.cur===c),sm=(l,f)=>l.filter(f).reduce((t,x)=>t+x.amt,0),sec=c=>{const l=z(c);return`<h3>${WN[c]}</h3>${l.length?l.map(x=>kv(`${dt(x.d,0)}, ${x.t}${x.p?' '+(P[x.p].cur==='USD'?x.p:P[x.p].name):''}`,fs(x.amt,c))).join('')+kv('Money in',fm(sm(l,x=>x.amt>0),c),'tot')+kv('Money out',fm(sm(l,x=>x.amt<0),c)):'<p class="g2">No activity this month.</p>'}`};return w(`Statement, ${ML[m]} 2026`,`<h3>${S.me.first} ${S.me.last}</h3><p class="g2">1 to ${new Date(2026,m+1,0).getDate()} ${ML[m]} 2026</p>${ZA()?sec('ZAR'):''}${sec('USD')}`)}
-  if(k==='trade'){const o=S.orders.find(x=>x.id===id),p=P[o.p],us=o.cur==='USD',b=o.side==='Buy';return w('Trade confirmation',`<h3>${o.side} ${p.name}</h3>${kv('Date',dt(o.d))}${o.u?kv('Units',o.u.toFixed(4))+kv('Price per unit',fm(o.px,o.cur)):''}${kv('Amount',oAmt(o))}${kv(us?'Brokerage fee':'Fees',fm(o.fee||0,o.cur))}${kv(b?(us?'Total paid':'Invested'):'Paid to you',fm(us?o.amt+(b?o.fee:-o.fee):o.amt-(o.fee||0),o.cur),'tot')}${kv(b?'Paid from':'Paid to',WN[o.cur])}`)}
+  if(k==='trade'){const o=S.orders.find(x=>x.id===id),p=P[o.p],us=o.cur==='USD',ot=onTop(p),b=o.side==='Buy';return w('Trade confirmation',`<h3>${o.side} ${p.name}</h3>${kv('Date',dt(o.d))}${o.u?kv('Units',o.u.toFixed(4))+kv('Price per unit',fm(o.px,o.cur)):''}${kv('Amount',oAmt(o))}${kv(us?'Brokerage fee':'Fees',fm(o.fee||0,o.cur))}${kv(b?(ot?'Total paid':'Invested'):'Paid to you',fm(b&&ot?o.amt+o.fee:o.amt-o.fee,o.cur),'tot')}${kv(b?'Paid from':'Paid to',WN[o.cur])}`)}
   if(k==='tax')return w(id==='IT3b'?'IT3(b) tax certificate':'IT3(c) tax certificate',`<h3>${id==='IT3b'?'Interest and dividends':'Gains and losses from sales'}</h3><p class="g2">Tax year 1 March 2025 to 28 February 2026</p>${kv('Name',`${S.me.first} ${S.me.last}`)}${kv('Amount to declare',fm(0),'tot')}<p class="g2 mt8">Your first ${id==='IT3b'?'income':'sale'} was after this tax year, so there is nothing to declare yet.</p>`);
   if(k==='fact'){const p=P[id];return w('Factsheet',`<h3>${p.name}</h3><p>${p.desc}</p>${kv('What it holds',p.holds)}${kv('Risk level',RISK[p.risk])}${kv('Last month',pc(p.m1))}${kv('Last 12 months',pc(p.y1))}${kv('Minimum',fm(p.min,p.cur,0))}<p class="g2 mt8">Past performance is not an indicator of future performance.</p>`)}
   const T={client:['Client agreement','How we hold your money and investments, what we may do on your instruction, and how either of us can end the agreement.'],us:['US trading account agreement','Your US shares and ETFs are held in a US trading account in your name. This explains how it works, and the US tax form that belongs to it.'],data:['How we use your data','What we collect to check who you are, who we share it with, and how long we keep it.']}[id];
@@ -1568,7 +1579,7 @@ const TQ={
     ['What is the difference between an ETF and a share?',()=>'A share is a part of one company. An ETF is one purchase that holds many shares, bonds or gold. If one company does badly, an ETF usually feels it less.',['Read more','go','guide/g1']],
     ['What do the risk levels mean?',()=>'They describe how much the price can move. Ultra low is the steadiest and Aggressive moves the most. Your profile tells us how much movement you are comfortable with.',['Read more','go','guide/g2']]],
   p:[['What am I buying?',p=>`${p.desc} It holds: ${p.holds.charAt(0).toLowerCase()+p.holds.slice(1)}.`],['What could make it fall?',p=>p.type==='Stock'?'Weak results, news about the company, or a fall in the whole market. With one company there is nothing else in the basket to soften it.':p.gold?'A stronger dollar, higher interest rates, or investors moving back into shares.':p.type==='Savings'?'The return can go down when interest rates fall. Returns vary and your capital is at risk.':`Falls in the markets it follows. It is rated ${RISK[p.risk]}, so expect ${p.risk>4?'larger':'smaller'} moves than with ${p.risk>4?'a Balanced portfolio':'shares'}.`],
-    ['What does it cost?',p=>p.cur==='USD'?cap100():p.type==='Savings'?'There is no fee to buy. A yearly fee of 0.50% is already taken off the return you see.':`On R1,000 you pay ${fm(sumFee(saFee(1000)))} in fees, and ${fm(1000-sumFee(saFee(1000)))} is invested.`,['See all fees','sheet','fees']]],
+    ['What does it cost?',p=>p.cur==='USD'?cap100():p.type==='Savings'?`To invest R1,000 you pay ${fm(1000+svFee(1000))}. The fee is ${pct(SV)} when you buy and ${pct(SV)} when you sell. Custody is ${pct(CUST)} a year.`:`On R1,000 you pay ${fm(sumFee(saFee(1000)))} in fees, and ${fm(1000-sumFee(saFee(1000)))} is invested. After that, custody is ${pct(CUST)} a year.`,['See all fees','sheet','fees']]],
   orders:[['What does Pending mean?',()=>'We have your order, but it is not placed yet. US orders wait for the US market, which opens at '+C0().open+' '+C0().tz+'. Orders for South African portfolios wait for the next cut-off.'],['Can I still cancel?',()=>'Yes, as long as the order is pending. Open the order and choose Cancel order. The money you set aside is available again straight away.'],['What happens after a sale?',()=>'Rand from a portfolio is in your wallet within three business days. Dollars usually arrive on the next business day. From the wallet you can invest again or withdraw.']],
   activity:[['What is a dividend?',()=>'Some companies and funds share part of their income with the people who own them. When that happens, the money goes to your wallet.'],['What are the fees for?',()=>'Platform is for running your account. Advisory is for managing the portfolio. Brokerage is for placing the trade.',['See all fees','sheet','fees']]],
   money:[['How long does it take?',()=>'With Ozow, rand arrives the same day. A bank transfer takes 1 to 3 business days, and so do dollars. Withdrawals in rand take about 2 business days.'],['Why do I need a reference?',()=>'The reference tells us that the payment is yours. Without it our team has to find the owner by hand, which takes longer.'],['Can I change rand into dollars here?',()=>'Not in the app. You send dollars from your own bank account to your US Dollar wallet.']],
